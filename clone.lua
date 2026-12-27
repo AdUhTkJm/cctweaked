@@ -85,18 +85,11 @@ local function readResponse(response)
 end
 
 local function jsonErrorMessage(body)
-  if type(body) ~= "string" or body == "" then
+  local data = textutils.unserializeJSON(body)
+  if data == nil then
     return nil
   end
-  if type(textutils) ~= "table" or type(textutils.unserializeJSON) ~= "function" then
-    return nil
-  end
-
-  local ok, data = pcall(textutils.unserializeJSON, body)
-  if ok and type(data) == "table" and type(data.message) == "string" then
-    return data.message
-  end
-  return nil
+  return data.message
 end
 
 local function httpGet(url, extraHeaders)
@@ -150,8 +143,8 @@ local function httpGet(url, extraHeaders)
 end
 
 local function parseJson(body, what)
-  local ok, data, parseErr = pcall(textutils.unserializeJSON, body)
-  if not ok then
+  local data, parseErr = textutils.unserializeJSON(body)
+  if data == nil then
     return nil, ("could not parse JSON for %s: %s"):format(what, tostring(data))
   end
   if type(data) ~= "table" then
@@ -377,7 +370,8 @@ local function main()
     end
   end
 
-  local tree, apiBase, treeErr = fetchTree(repo, "HEAD")
+  local ref = "HEAD"
+  local tree, apiBase, treeErr = fetchTree(repo, ref)
   if not tree then
     return nil, treeErr
   end

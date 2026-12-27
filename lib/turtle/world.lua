@@ -1,5 +1,6 @@
 local Vec3 = require("lib.data.vec3")
 local Turtle = rawget(_G, "turtle")
+local IO = rawget(_G, "io")
 
 local M = {}
 
@@ -11,7 +12,8 @@ M.south = Vec3.new(0, 0, 1)
 M.north = Vec3.new(0, 0, -1)
 
 M.pos = Vec3.new(0, 0, 0)
-M.current = M.north
+M.direction = M.north
+M.file = "state.json"
 
 M.directions = {
   M.up, M.down, M.east, M.south, M.west, M.north,
@@ -31,19 +33,57 @@ local rightOf = {
   [M.west:key()]  = M.north,
 }
 
+local dirs = {
+  ["up"]    = M.up,
+  ["down"]  = M.down,
+  ["south"] = M.south,
+  ["north"] = M.north,
+  ["west"]  = M.west,
+  ["east"]  = M.east,
+}
+
+local backwardDirs = {
+  [M.north:key()] = "north",
+  [M.west:key()]  = "west",
+  [M.south:key()] = "south",
+  [M.east:key()]  = "east",
+  [M.up:key()]    = "up",
+  [M.down:key()]  = "down",
+}
+
+function M.deserialize()
+  local fd = IO.open(M.file, "r")
+  local data = textutils.unserializeJSON(fd:read("a"))
+  M.pos = Vec3.new(data.x, data.y, data.z)
+  M.direction = dirs[data.direction]
+end
+
+function M.serialize()
+  local fd = IO.open(M.file, "w")
+  local str = textutils.serializeJSON({
+    x = M.pos.x,
+    y = M.pos.y,
+    z = M.pos.z,
+    direction = backwardDirs[M.direction:key()]
+  })
+  fd:write(str)
+end
+
 function M.turnLeft()
   local turned = Turtle.turnLeft()
   if turned ~= false then
-    M.current = leftOf[M.current:key()]
+    M.direction = leftOf[M.direction:key()]
   end
+  M.serialize()
   return turned
 end
 
 function M.turnRight()
   local turned = Turtle.turnRight()
   if turned ~= false then
-    M.current = rightOf[M.current:key()]
+    M.direction = rightOf[M.direction:key()]
   end
+  M.serialize()
   return turned
 end
 
@@ -52,11 +92,11 @@ function M.rotate(target)
     error("Cannot rotate upward/downward", 2)
   end
   local turns = 0
-  while M.current ~= target and turns < 4 do
+  while M.direction ~= target and turns < 4 do
     M.turnLeft()
     turns = turns + 1
   end
-  return M.current == target
+  return M.direction == target
 end
 
 function M.refuel()
@@ -94,6 +134,8 @@ function M.move(dir)
       M.pos = M.pos + dir
     end
   end
+
+  M.serialize()
   return moved
 end
 

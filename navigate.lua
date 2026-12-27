@@ -90,6 +90,8 @@ local function search(start, goal, known)
 end
 
 local function navigate(to --[[Vec3]])
+  World.deserialize()
+
   local known = {}
 
   local current = World.pos
