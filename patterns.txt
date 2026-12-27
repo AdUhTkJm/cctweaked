@@ -1,0 +1,54 @@
+## CRAFT
+
+kubejs:stone_widget =
+A
+B
+C
+where
+A = kubejs:stone_widget_up
+B = enderio:stone_gear
+C = kubejs:stone_widget_down
+
+enderio:stone_gear =
+ABA
+B B
+ABA
+where
+A = minecraft:stick
+B = minecraft:cobblestone
+
+minecraft:stick x4 =
+A
+A
+where
+A = #minecraft:planks
+
+gtceu:rubber_planks x4 =
+A
+where
+A = #gtceu:rubber_logs
+
+kubejs:stone_widget_up =
+ABA
+CCC
+CCC
+where
+A = minecraft:stone_slab
+B = gtceu:iron_hammer (durable)
+C = minecraft:stone
+
+kubejs:stone_widget_down =
+CCC
+CCC
+ABA
+where
+A = minecraft:stone_slab
+B = gtceu:iron_hammer (durable)
+C = minecraft:stone
+
+minecraft:stone_slab x6 =
+AAA
+where
+A = minecraft:stone
+
+## PATTERN minecraft:furnace
