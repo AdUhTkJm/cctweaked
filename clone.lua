@@ -360,7 +360,7 @@ local function main()
     full = "AdUhTkJm/cctweaked",
   }
 
-  local dest = "cctweaked"
+  local dest = "auto"
   if fs.exists(dest) then
     if not fs.isDir(dest) then
       return nil, "destination is not a directory"

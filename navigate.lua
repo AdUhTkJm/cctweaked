@@ -114,6 +114,9 @@ local function navigate(to --[[Vec3]])
     if World.move(dir) then
       current = World.pos
       path[#path + 1] = current
+    elseif World.noFuel then
+      print("Ran out of Fuel!")
+      return false
     else
       known[key(nextPos)] = BLOCKED
     end

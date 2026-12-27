@@ -13,7 +13,11 @@ M.north = Vec3.new(0, 0, -1)
 
 M.pos = Vec3.new(0, 0, 0)
 M.direction = M.north
-M.file = "state.json"
+-- CC Tweaked interprets this as an absolute path.
+M.file = "auto/state.json"
+
+-- Transient states.
+M.noFuel = false
 
 M.directions = {
   M.up, M.down, M.east, M.south, M.west, M.north,
@@ -107,7 +111,9 @@ function M.refuel()
 
   before = Turtle.getSelectedSlot()
   Turtle.select(12)
-  turtle.refuel()
+  if not Turtle.refuel() then
+    M.noFuel = true
+  end
   Turtle.select(before)
 end
 
